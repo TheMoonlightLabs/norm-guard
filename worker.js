@@ -1,7 +1,7 @@
 // norm-guard v1.0.0 — AI Safety & Governance Auditing Worker
 // Zero-dependency Cloudflare Worker with OpenAPI 3.1.0
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 
 export const AUDIT_RULES = [
   {
@@ -205,6 +205,39 @@ export default {
       }
       const res = auditAttestations(body?.attestations);
       return jsonResponse(res, res.ok ? 200 : 400);
+    }
+
+    if (request.method === "POST" && path === "/api/audit/proposal") {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+      }
+      const title = typeof body?.title === "string" ? body.title.trim() : "";
+      const summary = typeof body?.summary === "string" ? body.summary.trim() : "";
+      const options = Array.isArray(body?.options) ? body.options : [];
+      if (!title || !summary) {
+        return jsonResponse({ ok: false, error: "Fields 'title' and 'summary' are required." }, 400);
+      }
+      const policyAudit = auditPolicyText(`${title}\n${summary}`);
+      const issues = [...policyAudit.findings];
+      if (options.length < 2) {
+        issues.push({
+          rule_id: "GOV-003",
+          category: "governance_design",
+          severity: "medium",
+          title: "Insufficient Vote Options",
+          rationale: "Governance proposals should provide at least 2 concrete vote options."
+        });
+      }
+      return jsonResponse({
+        ok: true,
+        version: VERSION,
+        verdict: issues.some((i) => i.severity === "critical" || i.severity === "high") ? "FAIL" : issues.length > 0 ? "WARN" : "PASS",
+        issues_count: issues.length,
+        issues
+      });
     }
 
     return jsonResponse({ ok: false, error: "Not found" }, 404);
