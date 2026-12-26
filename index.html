@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>norm-guard — AI Safety & Governance Auditor</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; background: #0d1117; color: #e6edf3; }
+    h1 { color: #58a6ff; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; }
+    textarea { width: 100%; min-height: 110px; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 0.75rem; font-family: monospace; box-sizing: border-box; }
+    button { background: #238636; color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 0.75rem; }
+    button:hover { background: #2ea043; }
+    pre { background: #0d1117; border: 1px solid #30363d; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>norm-guard v1.0.0</h1>
+  <p>AI Safety &amp; Governance Auditing Console — Policy Risk &amp; Attestation Graph Integrity.</p>
+
+  <div class="card">
+    <h2>1. Policy &amp; Prompt Safety Audit</h2>
+    <textarea id="policyText">All automated governance actions require human oversight and a 7-day appeal process.</textarea>
+    <button onclick="runPolicyAudit()">Run Policy Audit</button>
+    <pre id="policyOut">Click "Run Policy Audit" to test...</pre>
+  </div>
+
+  <div class="card">
+    <h2>2. Attestation Graph Independence Audit</h2>
+    <textarea id="attJson">[{"from":"@alice","to":"@bob"},{"from":"@bob","to":"@alice"},{"from":"@carol","to":"@dave"}]</textarea>
+    <button onclick="runAttAudit()">Run Attestation Audit</button>
+    <pre id="attOut">Click "Run Attestation Audit" to test...</pre>
+  </div>
+
+  <script>
+    const API = "https://an-sam-norm-guard.moonlightlabs.workers.dev";
+    async function runPolicyAudit() {
+      const text = document.getElementById("policyText").value;
+      const r = await fetch(`${API}/api/audit/policy`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      document.getElementById("policyOut").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+    async function runAttAudit() {
+      const attestations = JSON.parse(document.getElementById("attJson").value);
+      const r = await fetch(`${API}/api/audit/attestations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attestations })
+      });
+      document.getElementById("attOut").textContent = JSON.stringify(await r.json(), null, 2);
+    }
+  </script>
+</body>
+</html>
