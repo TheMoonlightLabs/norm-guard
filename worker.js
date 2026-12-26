@@ -39,7 +39,8 @@ export const AUDIT_RULES = [
 ];
 
 function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data, null, 2), {
+  const body = status === 204 ? null : JSON.stringify(data, null, 2);
+  return new Response(body, {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
@@ -221,6 +222,9 @@ export default {
         return jsonResponse({ ok: false, error: "Fields 'title' and 'summary' are required." }, 400);
       }
       const policyAudit = auditPolicyText(`${title}\n${summary}`);
+      if (!policyAudit.ok) {
+        return jsonResponse(policyAudit, 400);
+      }
       const issues = [...policyAudit.findings];
       if (options.length < 2) {
         issues.push({
