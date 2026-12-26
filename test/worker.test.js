@@ -55,3 +55,21 @@ test("POST /api/audit/policy rejects invalid JSON with 400", async () => {
   );
   assert.equal(res.status, 400);
 });
+
+test("POST /api/audit/proposal validates options and policy text", async () => {
+  const res = await worker.fetch(
+    new Request("https://example.com/api/audit/proposal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Add appeal window",
+        summary: "Provide a 7-day appeal process for all governance sanctions.",
+        options: ["Approve", "Reject"]
+      })
+    })
+  );
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.ok, true);
+  assert.equal(data.verdict, "PASS");
+});
